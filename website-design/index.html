@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oaties website design</title>
+<meta name="claude:search" content="Clickable design for the Oaties cookie website, with a home page, menu, about page, cart, checkout and order page. Visitors scroll a cookie apart into its ingredients, add packs to a cart, pick a weekend delivery day and choose bank transfer or cash on delivery. Cocoa brown, cream and wheat gold with thick rounded lettering and drifting 3D cookies. A bakery shop prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="logo" href="#home" aria-label="Oaties home"><img src="img/logo.webp" alt="" width="52" height="52"></a>
+  <nav aria-label="Main"><a href="#home" data-nav="home">Home</a><a href="#menu" data-nav="menu">Menu</a><a href="#about" data-nav="about">About</a></nav>
+  <button class="cartbtn" id="cartbtn" data-mag><span>Cart</span><b id="count" aria-live="polite">0</b></button>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="page" data-page="home">
+  <div class="hero" id="hero">
+    <h1 class="sr">Oaties, homemade wholesome cookies from Gampaha</h1>
+    <div class="word top" aria-hidden="true"><span>O</span><span>a</span><span>t</span><span>i</span><span>e</span><span>s</span></div>
+    <div class="lane" id="lane"></div>
+    <div class="word bot" aria-hidden="true"><span>O</span><span>a</span><span>t</span><span>i</span><span>e</span><span>s</span></div>
+    <div class="strip">
+      <p>Baked at home in Gampaha.<br>Delivered on weekends.</p>
+      <p class="next">Next delivery<br><b data-nextday></b></p>
+      <a class="btn gold" href="#menu" data-mag><span>Order cookies</span></a>
+    </div>
+  </div>
+
+  <div class="apart" id="apart">
+    <div class="pin">
+      <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34C1290 88 1130 78 960 46S620 -6 430 38 130 92 0 52Z"/></svg>
+      <div class="say">
+        <h2>Take one apart</h2>
+        <div class="tabs" id="tabs" role="group" aria-label="Choose a cookie"></div>
+        <p id="also" aria-live="polite"></p>
+      </div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+
+  <div class="posters" id="posters"></div>
+
+  <div class="week">
+    <h2>Order in the week, eat at the weekend</h2>
+    <ol>
+      <li class="a"><b>Monday to Thursday</b><span>Pick your cookies and a delivery day. Orders close Thursday at 8pm.</span></li>
+      <li class="b"><b>Friday</b><span>Anavi checks payments and confirms your order.</span></li>
+      <li class="c"><b>Saturday and Sunday</b><span>Baked fresh, then delivered in Colombo and Gampaha for Rs. 500.</span></li>
+    </ol>
+    <h3>Open delivery days</h3>
+    <div class="days" data-days="show"></div>
+    <p class="fine">Pack counts are samples. Anavi will set these from her admin page.</p>
+  </div>
+
+  <div class="by">
+    <img src="img/logo.webp" alt="Oaties, wholesome cookies by Anavi" width="420" height="420" loading="lazy" id="spinlogo">
+    <div><h2>One home kitchen, small batches</h2><p>Every Oatie is mixed, baked and packed by Anavi at home. Small batches mean your cookies are baked for your order, soft and fresh.</p><a class="btn dark" href="#about" data-mag><span>Meet Anavi</span></a></div>
+  </div>
+</section>
+
+<section class="page" data-page="menu" hidden>
+  <div class="menuhead"><h1>The cookies</h1><p>Each kind comes in its own pack. Next delivery is <b data-nextday></b>.</p></div>
+  <div id="rows"></div>
+</section>
+
+<section class="page" data-page="about" hidden>
+  <div class="abouthead"><div><h1>Baked by Anavi, at home in Gampaha</h1><p>Oaties makes wholesome cookies with oats, dark chocolate, fruit and nuts. They're homemade with quality ingredients and baked fresh in small batches.</p></div>
+  <div class="photo"><img src="img/homely.webp" alt="" loading="lazy"><p>Anavi's photo goes here</p></div></div>
+  <div class="facts">
+    <div><h2>How she bakes</h2><p>Orders come in through the week. She bakes on the weekend, only what was ordered, and packs each kind separately.</p></div>
+    <div><h2>Where she delivers</h2><p>Home delivery covers Colombo and Gampaha for Rs. 500 an order. Somewhere else? Send a message and she'll see what can be arranged.</p></div>
+    <div><h2>Say hello</h2><p>Follow along or send Anavi a message on Instagram.</p><a class="btn dark" href="https://www.instagram.com/oatieslk" data-mag><span>@oatieslk</span></a></div>
+  </div>
+  <div class="cta"><h2>Hungry yet?</h2><a class="btn dark" href="#menu" data-mag><span>Order cookies</span></a><img src="img/simply_top.webp" alt="" loading="lazy"><img src="img/granola_top.webp" alt="" loading="lazy"></div>
+</section>
+
+<section class="page" data-page="checkout" hidden>
+  <div class="checkout">
+    <h1>Checkout</h1>
+    <form id="form" novalidate>
+      <fieldset><legend>Delivery day</legend><div class="days" data-days="pick"></div><p class="err" id="e-day" aria-live="polite"></p></fieldset>
+      <fieldset><legend>Your details</legend>
+        <label for="f-name">Name</label><input id="f-name" autocomplete="name"><p class="err" id="e-name" aria-live="polite"></p>
+        <label for="f-phone">Phone</label><input id="f-phone" type="tel" autocomplete="tel" placeholder="07X XXX XXXX"><p class="err" id="e-phone" aria-live="polite"></p>
+        <label for="f-area">Area</label><select id="f-area"><option value="">Choose your area</option><option>Colombo</option><option>Gampaha</option></select><p class="err" id="e-area" aria-live="polite"></p>
+        <label for="f-addr">Delivery address</label><textarea id="f-addr" rows="3" autocomplete="street-address"></textarea><p class="err" id="e-addr" aria-live="polite"></p>
+        <label for="f-note">Note for Anavi (optional)</label><input id="f-note">
+      </fieldset>
+      <fieldset><legend>Payment</legend><div class="pays">
+        <label class="pay"><input type="radio" name="pay" id="p-bank" value="bank" checked><span><b>Bank transfer</b>Upload your slip right after ordering</span></label>
+        <label class="pay"><input type="radio" name="pay" id="p-cod" value="cod"><span><b>Cash on delivery</b>Anavi confirms your order first</span></label></div>
+      </fieldset>
+      <button class="btn dark wide" data-mag><span id="placelabel">Place order</span></button>
+      <p class="fine">Design preview: nothing is sent and no order is made.</p>
+    </form>
+    <aside id="summary" aria-label="Order summary"></aside>
+  </div>
+</section>
+
+<section class="page" data-page="order" hidden><div class="done" id="done"></div></section>
+</main>
+
+<footer>
+  <div class="word" aria-hidden="true"><span>O</span><span>a</span><span>t</span><span>i</span><span>e</span><span>s</span></div>
+  <div class="foot"><p>Homemade wholesome cookies, Gampaha, Sri Lanka</p><p><a href="#menu">Menu</a><a href="#about">About</a><a href="https://www.instagram.com/oatieslk">Instagram</a></p></div>
+</footer>
+
+<div class="shade" id="shade"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" inert><div class="dh"><h2 id="dt">Your cart</h2><button id="dclose" class="round" aria-label="Close cart">&times;</button></div><div id="lines"></div></div>
+<div class="wipe" id="wipe" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
