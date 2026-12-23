@@ -51,7 +51,7 @@ export function CartDrawer() {
           {lines.length ? (
             <>
               {lines.map((l) => <LineRow key={l.pack.id} line={l} edit />)}
-              <Sums subtotal={subtotal} fee={info.fee} />
+              <Sums subtotal={subtotal} perKm={info.perKm} />
               <Go className="btn dark wide" href="/checkout"><span>Go to checkout</span></Go>
             </>
           ) : (

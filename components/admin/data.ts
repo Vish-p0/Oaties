@@ -4,12 +4,12 @@ import type { Cookie, OrderStatus, PayStatus } from "@/lib/types";
 
 export type Item = { id: number; cookie_name: string; pack_size: number; unit_price: number; qty: number };
 export type Order = {
-  id: string; code: string; token: string; name: string; phone: string; area: string; address: string; note: string; day: string;
-  payment_method: "bank" | "cod"; payment_status: PayStatus; status: OrderStatus; total: number; slip_path: string | null; created_at: string; order_items: Item[];
+  id: string; code: string; token: string; name: string; phone: string; area: string; address: string; location_url: string; note: string; day: string;
+  payment_method: "bank" | "cod"; payment_status: PayStatus; status: OrderStatus; subtotal: number; per_km: number; delivery_km: number | null; delivery_fee: number | null; total: number; slip_path: string | null; created_at: string; order_items: Item[];
 };
 export type AdminDay = { day: string; capacity: number; cutoff: string; is_open: boolean; booked: number };
 export type Settings = {
-  delivery_fee: number; areas: string[]; default_capacity: number; cutoff_dow: number; cutoff_time: string; weeks_ahead: number;
+  per_km: number; areas: string[]; default_capacity: number; cutoff_dow: number; cutoff_time: string; weeks_ahead: number;
   bank_name: string; bank_branch: string; bank_account_name: string; bank_account_no: string;
 };
 
@@ -20,6 +20,7 @@ function must<T>(r: { data: T; error: { message: string } | null }): NonNullable
   if (r.error) throw new Error(r.error.message);
   return r.data as NonNullable<T>;
 }
+const must0 = (r: { error: { message: string } | null }) => { if (r.error) throw new Error(r.error.message); };
 export async function loadAll() {
   const db = supabase();
   const [days, orders, cookies, settings] = await Promise.all([
@@ -39,6 +40,7 @@ export type All = Awaited<ReturnType<typeof loadAll>>;
 export async function setOrder(id: string, patch: Partial<Pick<Order, "status" | "payment_status">>) {
   if (!must(await supabase().from("orders").update(patch).eq("id", id).select("id")).length) throw new Error("not saved");
 }
+export async function setDelivery(id: string, km: number | null, fee: number | null) { must0(await supabase().rpc("set_delivery", { p_order: id, p_km: km, p_fee: fee })); }
 export async function saveDay(d: { day: string; capacity: number; cutoff: string; is_open: boolean }) {
   if (!must(await supabase().from("delivery_days").upsert(d).select("day")).length) throw new Error("not saved");
 }

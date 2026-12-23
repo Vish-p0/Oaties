@@ -5,14 +5,15 @@ import { alertBaker } from "./email";
 import { getOrder } from "./data";
 import { dayLabel, rs } from "./format";
 
-export type Field = "day" | "name" | "phone" | "area" | "address" | "cart" | "form";
-export type OrderInput = { name: string; phone: string; area: string; address: string; note: string; day: string; pay: "bank" | "cod"; items: { pack: string; qty: number }[] };
+export type Field = "day" | "name" | "phone" | "area" | "address" | "location" | "cart" | "form";
+export type OrderInput = { name: string; phone: string; area: string; address: string; location: string; note: string; day: string; pay: "bank" | "cod"; items: { pack: string; qty: number }[] };
 
 const PROBLEMS: Record<string, [Field, string]> = {
   BAD_NAME: ["name", "Enter your name."],
   BAD_PHONE: ["phone", "Enter a Sri Lankan phone number, like 077 123 4567."],
   BAD_AREA: ["area", "Choose one of the areas in the list."],
   BAD_ADDRESS: ["address", "Enter the full address to deliver to."],
+  BAD_LOCATION: ["location", "Use your current location or paste a Google Maps link."],
   DAY_CLOSED: ["day", "Orders for that day have just closed. Choose another day."],
   DAY_FULL: ["day", "There aren't enough packs left on that day. Choose another day or order fewer packs."],
   ITEM_GONE: ["cart", "One of your cookies has just sold out or changed. Check your cart and try again."],
@@ -37,7 +38,9 @@ export async function placeOrder(input: OrderInput): Promise<{ token: string } |
     await alertBaker(`New order ${v.code} for ${dayLabel(v.day)}, ${rs(v.total)}`, [
       `${v.name} in ${v.area} ordered for ${dayLabel(v.day, "long")}.`,
       ...v.items.map((i) => `${i.qty} x ${i.name}, pack of ${i.size}`),
-      `Total ${rs(v.total)}, ${v.pay === "bank" ? "paying by bank transfer" : "cash on delivery"}.`,
+      `Cookies ${rs(v.subtotal)}, ${v.pay === "bank" ? "paying by bank transfer" : "cash on delivery"}.`,
+      `Location: ${input.location}`,
+      `Next: check the distance, enter the km on the order, then send ${v.name.split(" ")[0]} the delivery charge on WhatsApp.`,
     ]);
   });
   return { token: o.token };
@@ -49,7 +52,7 @@ export async function attachSlip(token: string, path: string): Promise<boolean> 
   if (error || !data) return false;
   after(async () => {
     const v = await getOrder(token).catch(() => null);
-    if (v) await alertBaker(`Slip added for ${v.code}, ${rs(v.total)}`, [`${v.name} uploaded a transfer slip for ${rs(v.total)}.`, "Check the money is in your account before you mark it as paid."]);
+    if (v) await alertBaker(`Slip added for ${v.code}, ${rs(v.subtotal)}`, [`${v.name} uploaded a transfer slip for ${rs(v.subtotal)}, the price of the cookies.`, "Check the money is in your account before you mark it as paid."]);
   });
   return true;
 }

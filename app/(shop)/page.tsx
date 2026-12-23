@@ -19,7 +19,7 @@ export default async function Home() {
         <ol>
           <li className="a"><b>{cut === "Monday" ? "Monday" : `Monday to ${cut}`}</b><span>Pick your cookies and a delivery day. Orders close {cut} at {clock(info.cutoffTime)}.</span></li>
           <li className="b"><b>{cut === "Thursday" ? "Friday" : "Then"}</b><span>Ama checks payments and confirms your order.</span></li>
-          <li className="c"><b>Saturday and Sunday</b><span>Baked fresh, then delivered in {info.areas.join(" and ")} for {rs(info.fee)}.</span></li>
+          <li className="c"><b>Saturday and Sunday</b><span>Baked fresh, then delivered in {info.areas.join(" and ")}. Delivery is {rs(info.perKm)} per km.</span></li>
         </ol>
         <h3>Open delivery days</h3>
         {info.days.length ? (

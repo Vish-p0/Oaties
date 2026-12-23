@@ -3,10 +3,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { placeOrder, type Field } from "@/lib/actions";
 import { dayLabel, plural, rs } from "@/lib/format";
+import { readLocation } from "@/lib/location";
 import { LineRow, Sums } from "./Lines";
+import LocationField from "./LocationField";
 import { Go, useShop } from "./Shop";
 
-const BLANK = { name: "", phone: "", area: "", address: "", note: "" };
+const BLANK = { name: "", phone: "", area: "", address: "", location: "", note: "" };
 const KEY = "oaties-details";
 type Errors = Partial<Record<Field, string>>;
 
@@ -35,16 +37,18 @@ export default function Checkout() {
     if (!/^(?:0|\+?94)\d{9}$/.test(v.phone.replace(/[\s()-]/g, ""))) n.phone = "Enter a Sri Lankan phone number, like 077 123 4567.";
     if (!v.area) n.area = "Choose your area.";
     if (v.address.trim().length < 5) n.address = "Enter the full address to deliver to.";
+    const location = readLocation(v.location);
+    if (!location) n.location = v.location.trim() ? "That isn't a Google Maps link. In Google Maps, open the place, tap Share and copy the link." : "Use your current location or paste a Google Maps link.";
     setErr(n);
-    const bad = (["day", "name", "phone", "area", "address"] as Field[]).find((k) => n[k]);
-    if (bad) return focus(bad);
+    const bad = (["day", "name", "phone", "area", "address", "location"] as Field[]).find((k) => n[k]);
+    if (bad || !location) return focus(bad ?? "location");
     sending.current = true; setBusy(true);
     let r: Awaited<ReturnType<typeof placeOrder>>;
-    try { r = await placeOrder({ ...v, day, pay, items: lines.map((l) => ({ pack: l.pack.id, qty: l.qty })) }); }
+    try { r = await placeOrder({ ...v, location, day, pay, items: lines.map((l) => ({ pack: l.pack.id, qty: l.qty })) }); }
     catch { r = { field: "form", message: "We couldn't reach the shop. Check your connection, then try again." }; }
     sending.current = false; setBusy(false);
     if ("token" in r) {
-      try { if (keep) localStorage.setItem(KEY, JSON.stringify({ name: v.name, phone: v.phone, area: v.area, address: v.address })); else localStorage.removeItem(KEY); } catch {}
+      try { if (keep) localStorage.setItem(KEY, JSON.stringify({ name: v.name, phone: v.phone, area: v.area, address: v.address, location })); else localStorage.removeItem(KEY); } catch {}
       setPlaced(true); clear(); go(`/order/${r.token}`);
       return;
     }
@@ -75,21 +79,22 @@ export default function Checkout() {
           <label htmlFor="f-area">Area</label>
           <select {...field("area")}><option value="">Choose your area</option>{info.areas.map((a) => <option key={a}>{a}</option>)}</select>{E({ k: "area" })}
           <label htmlFor="f-address">Delivery address</label><textarea {...field("address")} rows={3} autoComplete="street-address" maxLength={300} />{E({ k: "address" })}
+          <LocationField value={v.location} onChange={(x) => set("location")({ target: { value: x } })} error={err.location} />
           <label htmlFor="f-note">Note for Ama (optional)</label><input id="f-note" value={v.note} onChange={set("note")} maxLength={300} />
           <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Remember my details on this device</label>
         </fieldset>
         <fieldset><legend>Payment</legend><div className="pays">
-          <label className="pay"><input type="radio" name="pay" checked={pay === "bank"} onChange={() => setPay("bank")} /><span><b>Bank transfer</b>Upload your slip right after ordering</span></label>
-          <label className="pay"><input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} /><span><b>Cash on delivery</b>Ama confirms your order first</span></label>
+          <label className="pay"><input type="radio" name="pay" checked={pay === "bank"} onChange={() => setPay("bank")} /><span><b>Bank transfer</b>Transfer for the cookies, then pay delivery in cash</span></label>
+          <label className="pay"><input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} /><span><b>Cash on delivery</b>Pay for the cookies and delivery when they arrive</span></label>
         </div></fieldset>
-        <button className="btn dark wide" data-mag aria-busy={busy}><span>{busy ? "Placing your order" : `Place order, ${rs(subtotal + info.fee)}`}</span></button>
+        <button className="btn dark wide" data-mag aria-busy={busy}><span>{busy ? "Placing your order" : `Place order, ${rs(subtotal)} + delivery`}</span></button>
         <p className="err" id="e-form" role="alert">{err.form ?? err.cart}</p>
       </form>
       <aside id="summary" aria-label="Order summary">
         <h2>Your order</h2>
         {lines.map((l) => <LineRow key={l.pack.id} line={l} />)}
         <p className="sum"><span>Delivery day</span><span>{day ? dayLabel(day) : "Not chosen yet"}</span></p>
-        <Sums subtotal={subtotal} fee={info.fee} />
+        <Sums subtotal={subtotal} perKm={info.perKm} />
         <button className="link" type="button" onClick={() => setOpen(true)}>Change cart</button>
       </aside>
     </div>

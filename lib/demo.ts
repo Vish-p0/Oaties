@@ -17,5 +17,5 @@ export function demoInfo(): Info {
     const d = new Date(Date.now() + 5.5 * 36e5 + i * 864e5);
     if (d.getUTCDay() % 6 === 0) days.push({ day: d.toISOString().slice(0, 10), left: 20, cutoff: "" });
   }
-  return { fee: 500, areas: ["Colombo", "Gampaha"], cutoffDow: 4, cutoffTime: "20:00", days };
+  return { perKm: 20, areas: ["Colombo", "Gampaha"], cutoffDow: 4, cutoffTime: "20:00", days };
 }

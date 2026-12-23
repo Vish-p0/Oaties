@@ -18,10 +18,10 @@ export function LineRow({ line: { cookie, pack, qty }, edit }: { line: Line; edi
   );
 }
 
-export const Sums = ({ subtotal, fee }: { subtotal: number; fee: number }) => (
+export const Sums = ({ subtotal, perKm }: { subtotal: number; perKm: number }) => (
   <>
-    <p className="sum"><span>Cookies</span><span>{rs(subtotal)}</span></p>
-    <p className="sum"><span>Delivery</span><span>{rs(fee)}</span></p>
-    <p className="sum tot"><span>Total</span><span>{rs(subtotal + fee)}</span></p>
+    <p className="sum tot"><span>Cookies</span><span>{rs(subtotal)}</span></p>
+    <p className="sum"><span>Delivery</span><span>{rs(perKm)} per km</span></p>
+    <p className="sumnote">Ama works out the delivery charge from your location and tells you on WhatsApp. You pay it in cash when your cookies arrive.</p>
   </>
 );

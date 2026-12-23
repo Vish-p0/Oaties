@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./site";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -6,7 +7,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export async function alertBaker(subject: string, lines: string[]) {
   const key = process.env.RESEND_API_KEY, to = process.env.ORDER_ALERT_EMAIL, from = process.env.EMAIL_FROM;
   if (!key || !to || !from) { console.info(`[email off] ${subject}`); return; }
-  const admin = `${process.env.SITE_URL ?? "http://localhost:3000"}/admin`;
+  const admin = `${siteUrl}/admin`;
   const html = `<div style="font:16px/1.6 Arial,sans-serif;color:#371603">${lines.map((l) => `<p style="margin:0 0 10px">${esc(l)}</p>`).join("")}<p><a href="${admin}" style="display:inline-block;background:#5a2708;color:#fdf6e2;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:bold">Open orders</a></p></div>`;
   try {
     const r = await fetch("https://api.resend.com/emails", {
