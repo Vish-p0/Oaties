@@ -2,8 +2,8 @@ import "server-only";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Emails Anavi. A failed email never stops an order: it is already saved and on her admin page. */
-export async function alertAnavi(subject: string, lines: string[]) {
+/** Emails Ama. A failed email never stops an order: it is already saved and on her admin page. */
+export async function alertBaker(subject: string, lines: string[]) {
   const key = process.env.RESEND_API_KEY, to = process.env.ORDER_ALERT_EMAIL, from = process.env.EMAIL_FROM;
   if (!key || !to || !from) { console.info(`[email off] ${subject}`); return; }
   const admin = `${process.env.SITE_URL ?? "http://localhost:3000"}/admin`;

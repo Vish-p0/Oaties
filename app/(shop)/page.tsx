@@ -18,7 +18,7 @@ export default async function Home() {
         <h2>Order in the week, eat at the weekend</h2>
         <ol>
           <li className="a"><b>{cut === "Monday" ? "Monday" : `Monday to ${cut}`}</b><span>Pick your cookies and a delivery day. Orders close {cut} at {clock(info.cutoffTime)}.</span></li>
-          <li className="b"><b>{cut === "Thursday" ? "Friday" : "Then"}</b><span>Anavi checks payments and confirms your order.</span></li>
+          <li className="b"><b>{cut === "Thursday" ? "Friday" : "Then"}</b><span>Ama checks payments and confirms your order.</span></li>
           <li className="c"><b>Saturday and Sunday</b><span>Baked fresh, then delivered in {info.areas.join(" and ")} for {rs(info.fee)}.</span></li>
         </ol>
         <h3>Open delivery days</h3>
@@ -28,7 +28,7 @@ export default async function Home() {
       </div>
       <div className="by">
         <SpinLogo />
-        <div><h2>One home kitchen, small batches</h2><p>Every Oatie is homemade by Anavi. Small batches mean your cookies are baked for your order, soft and fresh.</p><Go className="btn dark" href="/about" data-mag><span>Meet Anavi</span></Go></div>
+        <div><h2>One home kitchen, small batches</h2><p>Every Oatie is homemade by Ama. Small batches mean your cookies are baked for your order, soft and fresh.</p><Go className="btn dark" href="/about" data-mag><span>Meet Ama</span></Go></div>
       </div>
     </>
   );

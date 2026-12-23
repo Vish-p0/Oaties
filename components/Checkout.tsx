@@ -75,12 +75,12 @@ export default function Checkout() {
           <label htmlFor="f-area">Area</label>
           <select {...field("area")}><option value="">Choose your area</option>{info.areas.map((a) => <option key={a}>{a}</option>)}</select>{E({ k: "area" })}
           <label htmlFor="f-address">Delivery address</label><textarea {...field("address")} rows={3} autoComplete="street-address" maxLength={300} />{E({ k: "address" })}
-          <label htmlFor="f-note">Note for Anavi (optional)</label><input id="f-note" value={v.note} onChange={set("note")} maxLength={300} />
+          <label htmlFor="f-note">Note for Ama (optional)</label><input id="f-note" value={v.note} onChange={set("note")} maxLength={300} />
           <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Remember my details on this device</label>
         </fieldset>
         <fieldset><legend>Payment</legend><div className="pays">
           <label className="pay"><input type="radio" name="pay" checked={pay === "bank"} onChange={() => setPay("bank")} /><span><b>Bank transfer</b>Upload your slip right after ordering</span></label>
-          <label className="pay"><input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} /><span><b>Cash on delivery</b>Anavi confirms your order first</span></label>
+          <label className="pay"><input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} /><span><b>Cash on delivery</b>Ama confirms your order first</span></label>
         </div></fieldset>
         <button className="btn dark wide" data-mag aria-busy={busy}><span>{busy ? "Placing your order" : `Place order, ${rs(subtotal + info.fee)}`}</span></button>
         <p className="err" id="e-form" role="alert">{err.form ?? err.cart}</p>

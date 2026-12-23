@@ -58,7 +58,7 @@ function OrderCard({ o, run, onSlip }: { o: Order; run: Run; onSlip: () => void 
   const [busy, setBusy] = useState(false), [sure, setSure] = useState(false), next = NEXT[o.status];
   const act = async (patch: Parameters<typeof setOrder>[1], done: string) => { if (busy) return; setBusy(true); await run(() => setOrder(o.id, patch), done); setBusy(false); setSure(false); };
   const intl = "94" + o.phone.slice(1), first = o.name.split(" ")[0], link = typeof location === "undefined" ? "" : `${location.origin}/order/${o.token}`;
-  const text = `Hi ${first}, this is Anavi from Oaties about order ${o.code} for ${dayLabel(o.day)} (${rs(o.total)}). You can follow it here: ${link}`;
+  const text = `Hi ${first}, this is Ama from Oaties about order ${o.code} for ${dayLabel(o.day)} (${rs(o.total)}). You can follow it here: ${link}`;
   const waiting = o.payment_method === "bank" && o.payment_status === "unpaid";
   return (
     <article className={`ocard ${o.status}`} aria-busy={busy}>

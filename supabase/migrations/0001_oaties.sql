@@ -99,7 +99,7 @@ language sql stable security definer set search_path = '' as $$
          at time zone 'Asia/Colombo'
   from public.settings s where s.id = 1 $$;
 
--- Opens the coming weekends automatically; days Anavi has changed are left alone
+-- Opens the coming weekends automatically; days Ama has changed are left alone
 create function public.ensure_days() returns void
 language sql volatile security definer set search_path = '' as $$
   insert into public.delivery_days (day, capacity, cutoff)

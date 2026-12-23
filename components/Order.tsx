@@ -31,7 +31,7 @@ export default function Order({ order: o, token }: { order: OrderView; token: st
       {o.status !== "cancelled" && <ol className="track">{STEPS.map(([s, l], i) => <li key={s} className={i <= at ? "on" : ""} aria-current={i === at ? "step" : undefined}>{l}</li>)}</ol>}
       {o.status === "cancelled" ? <p>If you didn&apos;t expect this, message @oatieslk on Instagram.</p>
         : o.pay === "bank" ? <Bank o={o} token={token} />
-        : <div className="slip"><h2>{o.paid === "paid" ? "Paid" : "Pay when it arrives"}</h2><p>{o.paid === "paid" ? `Anavi has your ${rs(o.total)}. Thank you.` : `Have ${rs(o.total)} ready in cash on ${day}. Anavi will confirm your order before she bakes.`}</p></div>}
+        : <div className="slip"><h2>{o.paid === "paid" ? "Paid" : "Pay when it arrives"}</h2><p>{o.paid === "paid" ? `Ama has your ${rs(o.total)}. Thank you.` : `Have ${rs(o.total)} ready in cash on ${day}. Ama will confirm your order before she bakes.`}</p></div>}
       <div className="receipt">
         <h2>Your order</h2>
         {o.items.map((i, n) => <p className="sum" key={n}><span>{i.qty} &times; {i.name}, pack of {i.size}</span><span>{rs(i.price * i.qty)}</span></p>)}
@@ -46,7 +46,7 @@ export default function Order({ order: o, token }: { order: OrderView; token: st
 
 function Bank({ o, token }: { o: OrderView; token: string }) {
   const router = useRouter(), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
-  if (o.paid === "paid") return <div className="slip"><h2>Payment received</h2><p>Anavi has checked your transfer of {rs(o.total)}. Thank you.</p></div>;
+  if (o.paid === "paid") return <div className="slip"><h2>Payment received</h2><p>Ama has checked your transfer of {rs(o.total)}. Thank you.</p></div>;
   const real = o.bank && /[1-9]/.test(o.bank.number);
 
   async function send(input: HTMLInputElement) {
@@ -67,9 +67,9 @@ function Bank({ o, token }: { o: OrderView; token: string }) {
   return (
     <div className="slip">
       <h2>{o.paid === "slip_sent" ? "We have your slip" : "Send your transfer slip"}</h2>
-      {o.paid === "slip_sent" ? <p>Anavi will check it and confirm your order. Sent the wrong file? Upload another one.</p> : <p>Transfer <b>{rs(o.total)}</b> and use <b>{o.code}</b> as the reference.</p>}
+      {o.paid === "slip_sent" ? <p>Ama will check it and confirm your order. Sent the wrong file? Upload another one.</p> : <p>Transfer <b>{rs(o.total)}</b> and use <b>{o.code}</b> as the reference.</p>}
       {o.paid !== "slip_sent" && (real ? <dl className="bank"><dt>Bank</dt><dd>{o.bank!.name}{o.bank!.branch && `, ${o.bank!.branch}`}</dd><dt>Name</dt><dd>{o.bank!.holder}</dd><dt>Account</dt><dd>{o.bank!.number}</dd></dl>
-        : <p><b>Please don&apos;t transfer yet.</b> Anavi will send you her account details.</p>)}
+        : <p><b>Please don&apos;t transfer yet.</b> Ama will send you her account details.</p>)}
       <label className="btn dark"><span>{busy ? "Uploading" : o.paid === "slip_sent" ? "Upload another slip" : "Choose slip photo or PDF"}</span><input type="file" id="slip" accept="image/*,.pdf" disabled={busy} onChange={(e) => send(e.currentTarget)} /></label>
       <p className="msg" aria-live="polite">{msg}</p>
     </div>

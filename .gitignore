@@ -7,3 +7,6 @@ out
 next-env.d.ts
 .DS_Store
 .vercel
+
+# The full-size original stays off GitHub; the site uses public/img/ama.webp
+Images/AMA.png

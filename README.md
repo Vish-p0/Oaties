@@ -1,6 +1,6 @@
 # Oaties
 
-The Oaties cookie shop: customers order packs for a weekend delivery day, and Anavi manages everything at `/admin`.
+The Oaties cookie shop: customers order packs for a weekend delivery day, and Ama manages everything at `/admin`.
 
 ## First-time setup
 
@@ -9,7 +9,7 @@ The Oaties cookie shop: customers order packs for a weekend delivery day, and An
 3. **Admin login.** In Supabase, open Authentication > Users > Add user, enter an email and password, and tick Auto Confirm. Then run this in the SQL Editor with the same email:
 
    ```sql
-   insert into public.admins select id from auth.users where email = 'anavi@example.com';
+   insert into public.admins select id from auth.users where email = 'baker@example.com';
    ```
 
    Also turn off "Allow new users to sign up" under Authentication > Sign In / Providers.

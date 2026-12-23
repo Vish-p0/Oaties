@@ -1,7 +1,7 @@
 "use server";
 import { after } from "next/server";
 import { connected, supabase } from "./supabase";
-import { alertAnavi } from "./email";
+import { alertBaker } from "./email";
 import { getOrder } from "./data";
 import { dayLabel, rs } from "./format";
 
@@ -34,7 +34,7 @@ export async function placeOrder(input: OrderInput): Promise<{ token: string } |
   after(async () => {
     const v = await getOrder(o.token).catch(() => null);
     if (!v) return;
-    await alertAnavi(`New order ${v.code} for ${dayLabel(v.day)}, ${rs(v.total)}`, [
+    await alertBaker(`New order ${v.code} for ${dayLabel(v.day)}, ${rs(v.total)}`, [
       `${v.name} in ${v.area} ordered for ${dayLabel(v.day, "long")}.`,
       ...v.items.map((i) => `${i.qty} x ${i.name}, pack of ${i.size}`),
       `Total ${rs(v.total)}, ${v.pay === "bank" ? "paying by bank transfer" : "cash on delivery"}.`,
@@ -49,7 +49,7 @@ export async function attachSlip(token: string, path: string): Promise<boolean> 
   if (error || !data) return false;
   after(async () => {
     const v = await getOrder(token).catch(() => null);
-    if (v) await alertAnavi(`Slip added for ${v.code}, ${rs(v.total)}`, [`${v.name} uploaded a transfer slip for ${rs(v.total)}.`, "Check the money is in your account before you mark it as paid."]);
+    if (v) await alertBaker(`Slip added for ${v.code}, ${rs(v.total)}`, [`${v.name} uploaded a transfer slip for ${rs(v.total)}.`, "Check the money is in your account before you mark it as paid."]);
   });
   return true;
 }
