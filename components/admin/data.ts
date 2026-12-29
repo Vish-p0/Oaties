@@ -67,6 +67,8 @@ export async function saveDay(d: { day: string; capacity: number; cutoff: string
   if (!must(await supabase().from("delivery_days").upsert(d).select("day")).length) throw new Error("not saved");
 }
 export async function deleteDay(day: string) { must0(await supabase().rpc("delete_day", { p_day: day })); }
+export type Visits = { since: string | null; visitors: number; cart: number; ordered: number; series: Record<string, number> };
+export async function visitStats(from: string, to: string, by: "day" | "week" | "month") { return must(await supabase().rpc("visit_stats", { p_from: from, p_to: to, p_by: by })) as Visits; }
 export async function defaultCutoff(day: string) { return must(await supabase().rpc("default_cutoff", { d: day })) as string; }
 export async function saveSettings(s: Settings) {
   if (!must(await supabase().from("settings").update(s).eq("id", 1).select("id")).length) throw new Error("not saved");

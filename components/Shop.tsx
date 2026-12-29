@@ -3,6 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent } from "react";
 import type { Cookie, Pack, Shop } from "@/lib/types";
+import { visit } from "@/lib/visits";
 import { reduced } from "./motion";
 
 export type Line = { cookie: Cookie; pack: Pack; qty: number };
@@ -29,7 +30,7 @@ export function ShopProvider({ shop, children }: { shop: Shop; children: React.R
       const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
       if (Array.isArray(v)) setCart(v.filter((l) => typeof l?.id === "string" && Number.isInteger(l.qty) && l.qty > 0 && l.qty <= MAX));
     } catch {}
-    setReady(true);
+    setReady(true); visit(1);
   }, []);
   useEffect(() => { if (ready) try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {} }, [cart, ready]);
 
@@ -42,10 +43,10 @@ export function ShopProvider({ shop, children }: { shop: Shop; children: React.R
     return [];
   }), [cart, shop.cookies]);
 
-  const add = useCallback((id: string, qty: number) => setCart((c) => {
-    const has = c.find((l) => l.id === id);
-    return has ? c.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX, l.qty + qty) } : l)) : [...c, { id, qty }];
-  }), []);
+  const add = useCallback((id: string, qty: number) => {
+    visit(2);
+    setCart((c) => (c.some((l) => l.id === id) ? c.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX, l.qty + qty) } : l)) : [...c, { id, qty }]));
+  }, []);
   const setQty = useCallback((id: string, qty: number) => setCart((c) => (qty < 1 ? c.filter((l) => l.id !== id) : c.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX, qty) } : l)))), []);
   const clear = useCallback(() => setCart([]), []);
   const bumpCart = useCallback(() => setBump((n) => n + 1), []);

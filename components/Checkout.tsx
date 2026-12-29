@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { placeOrder, type Field } from "@/lib/actions";
 import { dayLabel, plural, rs } from "@/lib/format";
 import { readLocation } from "@/lib/location";
+import { visit } from "@/lib/visits";
 import { LineRow, Sums } from "./Lines";
 import LocationField from "./LocationField";
 import { Go, useShop } from "./Shop";
@@ -53,7 +54,7 @@ export default function Checkout() {
     sending.current = false; setBusy(false);
     if ("token" in r) {
       try { if (keep) localStorage.setItem(KEY, JSON.stringify({ name: v.name, phone: v.phone, area: v.area, address: v.address, location })); else localStorage.removeItem(KEY); } catch {}
-      draft = null; setPlaced(true); clear(); go(`/order/${r.token}`);
+      draft = null; visit(3); setPlaced(true); clear(); go(`/order/${r.token}`);
       return;
     }
     setErr({ [r.field]: r.message });

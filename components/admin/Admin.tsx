@@ -1,20 +1,22 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { connected, supabase } from "@/lib/supabase";
+import { dontCount } from "@/lib/visits";
+import Analytics from "./Analytics";
 import Cookies from "./Cookies";
 import { forgetOld, loadAll, type All } from "./data";
 import Dates from "./Dates";
-import Orders from "./Orders";
+import Orders, { type Look } from "./Orders";
 import Setup from "./Setup";
 
-const TABS = ["Orders", "Dates", "Cookies", "Settings"] as const;
+const TABS = ["Orders", "Dates", "Cookies", "Analytics", "Settings"] as const;
 type Who = "checking" | "out" | "stranger" | "admin";
 export type Run = (job: () => Promise<unknown>, done?: string) => Promise<boolean>;
 
 export default function Admin() {
   const [who, setWho] = useState<Who>("checking"), [tab, setTab] = useState<(typeof TABS)[number]>("Orders");
   const [all, setAll] = useState<All | null>(null), [fail, setFail] = useState(false), [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
-  const [day, setDay] = useState(""), toasts = useRef<HTMLDivElement>(null);
+  const [day, setDay] = useState(""), [look, setLook] = useState<Look>({}), toasts = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => { try { setAll(await loadAll()); setFail(false); } catch (e) { console.error(e); setFail(true); } }, []);
   const check = useCallback(async () => {
@@ -22,6 +24,7 @@ export default function Admin() {
     if (!data.session) return setWho("out");
     const { data: ok, error } = await db.rpc("is_admin");
     if (error) { setFail(true); return; }
+    if (ok) dontCount();
     setWho(ok ? "admin" : "stranger");
   }, []);
 
@@ -53,7 +56,8 @@ export default function Admin() {
     catch (e) { console.error(e); setToast({ text: "That wasn't saved. Check your connection and try again.", bad: true }); load(); return false; }
   };
 
-  const open = (t: typeof tab) => { setTab(t); scrollTo(0, 0); };
+  const open = (t: typeof tab) => { setTab(t); setLook({}); scrollTo(0, 0); };
+  const see = (d: string, l: Look = {}) => { open("Orders"); setDay(d); setLook(l); };
 
   if (!connected) return <Card title="Almost there"><p>Add the Supabase details to <b>.env.local</b>, then restart the site.</p></Card>;
   if (who === "out") return <Login onIn={check} />;
@@ -71,9 +75,10 @@ export default function Admin() {
       {fail && <p className="stale" role="status">Can&apos;t reach the shop right now. You may be seeing older orders.</p>}
       <main className="abody">
         <h1 className="sr">{tab}</h1>
-        {tab === "Orders" && <Orders all={all} run={run} day={day} setDay={setDay} />}
-        {tab === "Dates" && <Dates all={all} run={run} onSee={(d) => { setDay(d); open("Orders"); }} />}
+        {tab === "Orders" && <Orders all={all} run={run} day={day} setDay={setDay} look={look} />}
+        {tab === "Dates" && <Dates all={all} run={run} onSee={see} />}
         {tab === "Cookies" && <Cookies all={all} run={run} />}
+        {tab === "Analytics" && <Analytics all={all} onSee={see} />}
         {tab === "Settings" && <Setup all={all} run={run} />}
       </main>
       <div className="toastbox" aria-live="polite" ref={toasts} popover="manual">{toast && <p className={toast.bad ? "toast bad" : "toast"}>{toast.text}</p>}</div>

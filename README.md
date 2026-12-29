@@ -4,7 +4,7 @@ The Oaties cookie shop: customers order packs for a weekend delivery day, and Am
 
 ## First-time setup
 
-1. **Database.** In Supabase, open SQL Editor, paste all of `supabase/migrations/0001_oaties.sql` and press Run. Then do the same with `0002_delivery_by_km.sql` and `0003_delete_dates.sql`. Run each file once, in order.
+1. **Database.** In Supabase, open SQL Editor, paste all of `supabase/migrations/0001_oaties.sql` and press Run. Then do the same with `0002_delivery_by_km.sql`, `0003_delete_dates.sql` and `0004_visitors.sql`. Run each file once, in order.
 2. **Key.** Copy `.env.example` to `.env.local`. In Supabase, open Project Settings > API Keys, copy the *publishable* key and put it after `NEXT_PUBLIC_SUPABASE_KEY=`. The secret key is never needed.
 3. **Admin login.** In Supabase, open Authentication > Users > Add user, enter an email and password, and tick Auto Confirm. Then run this in the SQL Editor with the same email:
 

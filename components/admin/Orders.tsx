@@ -7,9 +7,12 @@ import { Icon } from "./Box";
 import { packCount, setOrder, today, type All, type Order } from "./data";
 import OrderBox, { NAMES } from "./OrderBox";
 
-type Look = "do" | "hot" | "ok" | "off" | "";
+/** What to show first when another page opens Orders */
+export type Look = { text?: string; status?: Status };
+type Status = "" | "todo" | "owed" | OrderStatus;
+type Tone = "do" | "hot" | "ok" | "off" | "";
 /** One label per order: the next thing to do, or where it has got to */
-function stateOf(o: Order): [Look, string] {
+function stateOf(o: Order): [Tone, string] {
   if (o.status === "cancelled") return ["off", "Cancelled"];
   if (o.payment_status === "slip_sent") return ["hot", "Check slip"];
   if (o.status === "delivered") return o.payment_status === "paid" ? ["ok", "Delivered"] : ["do", o.payment_method === "cod" ? "Collect cash" : "Not paid"];
@@ -17,22 +20,23 @@ function stateOf(o: Order): [Look, string] {
   if (o.status === "received") return o.payment_method === "bank" && o.payment_status === "unpaid" ? ["", "Waiting for slip"] : ["do", "Confirm"];
   return ["", NAMES[o.status]];
 }
+export const owes = (o: Order) => o.status === "delivered" && o.payment_status !== "paid";
 const todo = (o: Order) => ["do", "hot"].includes(stateOf(o)[0]);
 const rank = (o: Order) => (o.status === "cancelled" ? 3 : todo(o) ? 0 : o.status === "delivered" ? 2 : 1);
 
-export default function Orders({ all: { days, orders }, run, day, setDay }: { all: All; run: Run; day: string; setDay: (d: string) => void }) {
-  const [text, setText] = useState(""), [status, setStatus] = useState<"" | "todo" | OrderStatus>(""), [openId, setOpenId] = useState(""), [tally, setTally] = useState(false);
+export default function Orders({ all: { days, orders }, run, day, setDay, look: start }: { all: All; run: Run; day: string; setDay: (d: string) => void; look: Look }) {
+  const [text, setText] = useState(start.text ?? ""), [status, setStatus] = useState<Status>(start.status ?? ""), [openId, setOpenId] = useState(""), [tally, setTally] = useState(false);
   const now = today(), counts = useMemo(() => { const m = new Map<string, number>(); for (const o of orders) if (o.status !== "cancelled") m.set(o.day, (m.get(o.day) ?? 0) + 1); return m; }, [orders]);
   const up = days.filter((d) => d.day >= now), past = days.filter((d) => d.day < now).reverse();
   // Starts on the next date that has orders
   const first = (up.find((d) => counts.get(d.day)) ?? up[0])?.day ?? "past";
-  const pick = day === "up" || day === "past" || days.some((d) => d.day === day) ? day : first;
-  const mine = orders.filter((o) => (pick === "up" ? o.day >= now : pick === "past" ? o.day < now : o.day === pick));
+  const pick = day === "up" || day === "past" || day === "all" || days.some((d) => d.day === day) ? day : first;
+  const mine = orders.filter((o) => (pick === "all" ? true : pick === "up" ? o.day >= now : pick === "past" ? o.day < now : o.day === pick));
 
-  const t = text.trim().toLowerCase(), digits = t.replace(/\D/g, "").replace(/^94/, "0"), many = !!t || pick === "up" || pick === "past";
+  const t = text.trim().toLowerCase(), digits = t.replace(/\D/g, "").replace(/^94/, "0"), many = !!t || pick === "all" || pick === "up" || pick === "past";
   const list = (t ? orders.filter((o) => `${o.name} ${o.code}`.toLowerCase().includes(t) || (digits.length > 2 && o.phone.includes(digits))) : mine)
-    .filter((o) => !status || (status === "todo" ? todo(o) : o.status === status))
-    .sort((a, b) => rank(a) - rank(b) || (a.day === b.day ? 0 : (a.day < b.day ? -1 : 1) * (pick === "past" || t ? -1 : 1)));
+    .filter((o) => !status || (status === "todo" ? todo(o) : status === "owed" ? owes(o) : o.status === status))
+    .sort((a, b) => rank(a) - rank(b) || (a.day === b.day ? 0 : (a.day < b.day ? -1 : 1) * (pick === "past" || pick === "all" || t ? -1 : 1)));
   const waiting = list.filter(todo).length, live = list.filter((o) => o.status !== "cancelled").length, shown = status === "cancelled" ? list.length : live;
 
   const i = days.findIndex((d) => d.day === pick), go = (d: string) => { setDay(d); setText(""); };
@@ -44,16 +48,16 @@ export default function Orders({ all: { days, orders }, run, day, setDay }: { al
     <div className="orders">
       <div className="tools">
         <label className="asearch"><span className="sr">Search by name, phone or order number</span><Icon d="M14 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM13 13l4.5 4.5" /><input type="search" placeholder="Search orders" value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <select className="stpick" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}><option value="">Any status</option><option value="todo">To deal with</option>{Object.entries(NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <select className="stpick" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}><option value="">Any status</option><option value="todo">To deal with</option><option value="owed">Money to collect</option>{Object.entries(NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         <div className="when">
           <button className="sq" aria-label="Earlier date" disabled={!step(-1)} onClick={() => go(step(-1)!)}><Icon d="M12.5 4 6.5 10l6 6" /></button>
           <select aria-label="Delivery date" value={pick} onChange={(e) => go(e.target.value)}>
-            <option value="up">All upcoming</option>{up.length > 0 && <optgroup label="Upcoming">{up.map(option)}</optgroup>}{past.length > 0 && <optgroup label="Past">{past.map(option)}</optgroup>}<option value="past">All past</option>
+            <option value="all">All dates</option><option value="up">All upcoming</option>{up.length > 0 && <optgroup label="Upcoming">{up.map(option)}</optgroup>}{past.length > 0 && <optgroup label="Past">{past.map(option)}</optgroup>}<option value="past">All past</option>
           </select>
           <button className="sq" aria-label="Later date" disabled={!step(1)} onClick={() => go(step(1)!)}><Icon d="m7.5 4 6 6-6 6" /></button>
         </div>
       </div>
-      <Tally orders={mine} title={pick === "up" ? "All upcoming dates" : pick === "past" ? "All past dates" : dayLabel(pick, "long")} past={pick === "past" || pick < now} open={tally} setOpen={setTally} onPick={setOpenId} run={run} />
+      <Tally orders={mine} title={pick === "all" ? "All dates" : pick === "up" ? "All upcoming dates" : pick === "past" ? "All past dates" : dayLabel(pick, "long")} past={pick === "past" || pick === "all" || pick < now} open={tally} setOpen={setTally} onPick={setOpenId} run={run} />
       <div className="results">
         <p className="count" aria-live="polite"><b>{plural(shown, "order")}</b>{t ? " found in all dates" : waiting ? `, ${waiting} to deal with` : ""}</p>
         <div className="alist">
