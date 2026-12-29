@@ -108,10 +108,13 @@ button.day:not(.full):not([aria-pressed=true]):hover{background:var(--butter)}
 .cta h2,.cta a{position:relative;z-index:2}.cta img{position:absolute;width:min(38vw,460px);top:50%;translate:0 -50%;left:-6vw;rotate:-24deg}.cta img:last-child{left:auto;right:-6vw;rotate:22deg}
 
 .checkout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5vw;max-width:1240px;margin:auto;padding:clamp(36px,5vw,72px) max(4vw,16px) 90px;align-items:start}
-.checkout h1{grid-column:1/-1;margin-bottom:-24px;font-size:clamp(40px,6vw,72px)}
+.checkout h1{font-size:clamp(40px,6vw,72px)}.cohead{grid-column:1/-1;margin-bottom:-24px}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px 0 13px;margin-bottom:20px;border:2px solid var(--cocoa);border-radius:99px;font-weight:700;text-decoration:none;transition:background .25s}.back:hover{background:var(--butter)}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hint{margin-top:8px}
 fieldset{border:0;padding:0;margin:38px 0 0}legend{font:400 28px/1.1 Bagel,sans-serif;padding:0}
 form label:not(.pay){display:block;font-weight:700;margin:18px 0 6px}
-input:not([type=radio]):not([type=file]):not([type=checkbox]),select,textarea{width:100%;min-height:52px;border:2px solid var(--cocoa);border-radius:14px;padding:12px 14px;background:#fffdf6;font-size:17px}
+input:where(:not([type=radio],[type=file],[type=checkbox])),select,textarea{width:100%;min-height:52px;border:2px solid var(--cocoa);border-radius:14px;padding:12px 14px;background:#fffdf6;font-size:17px}
 input::placeholder{color:#7d5b40}
 .err{color:var(--red);font-weight:600;font-size:15px}.err:not(:empty){margin-top:6px}
 .pays{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.pay span{height:100%;font-size:15px}.pay b{font-size:18px}
@@ -151,7 +154,7 @@ footer{background:var(--cocoa);color:var(--cream);overflow:clip;padding-top:40px
  .it span{font-size:13px}
  .sched>div,.by,.abouthead,.facts,.checkout{grid-template-columns:minmax(0,1fr)}
  .days{grid-template-columns:1fr 1fr}
- #summary{position:static;order:-1}.checkout h1{order:-2;margin:0}.facts{gap:44px}
+ #summary{position:static;order:-1}.cohead{order:-2;margin:0}.facts{gap:44px}
  .cta img{opacity:1;top:auto;bottom:-14vw;translate:0}.cta{padding:70px 16px 44vw}.cta img{width:56vw}
  .track{grid-template-columns:1fr}.track li{border-top:0;border-left:10px solid var(--butter);padding:8px 14px}
 }

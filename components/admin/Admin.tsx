@@ -1,8 +1,8 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { connected, supabase } from "@/lib/supabase";
 import Cookies from "./Cookies";
-import { loadAll, type All } from "./data";
+import { forgetOld, loadAll, type All } from "./data";
 import Dates from "./Dates";
 import Orders from "./Orders";
 import Setup from "./Setup";
@@ -14,6 +14,7 @@ export type Run = (job: () => Promise<unknown>, done?: string) => Promise<boolea
 export default function Admin() {
   const [who, setWho] = useState<Who>("checking"), [tab, setTab] = useState<(typeof TABS)[number]>("Orders");
   const [all, setAll] = useState<All | null>(null), [fail, setFail] = useState(false), [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [day, setDay] = useState(""), toasts = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => { try { setAll(await loadAll()); setFail(false); } catch (e) { console.error(e); setFail(true); } }, []);
   const check = useCallback(async () => {
@@ -28,7 +29,7 @@ export default function Admin() {
     if (!connected) return;
     check();
     // Don't call Supabase inside this callback: it holds the sign-in lock
-    const { data } = supabase().auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") { setWho("out"); setAll(null); } });
+    const { data } = supabase().auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") { setWho("out"); setAll(null); forgetOld(); } });
     return () => data.subscription.unsubscribe();
   }, [check]);
 
@@ -43,12 +44,16 @@ export default function Admin() {
     return () => { db.removeChannel(live); clearInterval(id); document.removeEventListener("visibilitychange", look); };
   }, [who, load]);
 
+  // Shown as a popover so it sits above an open popup
+  useEffect(() => { const t = toasts.current; if (toast && t?.showPopover) { if (t.matches(":popover-open")) t.hidePopover(); t.showPopover(); } }, [toast]);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), toast.bad ? 6000 : 2500); return () => clearTimeout(id); }, [toast]);
 
   const run: Run = async (job, done) => {
-    try { await job(); await load(); if (done) setToast({ text: done }); return true; }
+    try { await job(); forgetOld(); await load(); if (done) setToast({ text: done }); return true; }
     catch (e) { console.error(e); setToast({ text: "That wasn't saved. Check your connection and try again.", bad: true }); load(); return false; }
   };
+
+  const open = (t: typeof tab) => { setTab(t); scrollTo(0, 0); };
 
   if (!connected) return <Card title="Almost there"><p>Add the Supabase details to <b>.env.local</b>, then restart the site.</p></Card>;
   if (who === "out") return <Login onIn={check} />;
@@ -58,16 +63,20 @@ export default function Admin() {
 
   return (
     <>
-      <header className="ahead"><img src="/img/logo.webp" alt="" width={44} height={44} /><h1>{tab}</h1><a href="/" target="_blank">See shop</a></header>
+      <header className="ahead">
+        <img src="/img/logo.webp" alt="Oaties" width={40} height={40} />
+        <nav className="atabs" aria-label="Admin">{TABS.map((t) => <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => open(t)}>{t}</button>)}</nav>
+        <a href="/" target="_blank">See shop</a>
+      </header>
       {fail && <p className="stale" role="status">Can&apos;t reach the shop right now. You may be seeing older orders.</p>}
       <main className="abody">
-        {tab === "Orders" && <Orders all={all} run={run} />}
-        {tab === "Dates" && <Dates all={all} run={run} />}
+        <h1 className="sr">{tab}</h1>
+        {tab === "Orders" && <Orders all={all} run={run} day={day} setDay={setDay} />}
+        {tab === "Dates" && <Dates all={all} run={run} onSee={(d) => { setDay(d); open("Orders"); }} />}
         {tab === "Cookies" && <Cookies all={all} run={run} />}
         {tab === "Settings" && <Setup all={all} run={run} />}
       </main>
-      <nav className="atabs" aria-label="Admin">{TABS.map((t) => <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => { setTab(t); scrollTo(0, 0); }}>{t}</button>)}</nav>
-      <div className="toastbox" aria-live="polite">{toast && <p className={toast.bad ? "toast bad" : "toast"}>{toast.text}</p>}</div>
+      <div className="toastbox" aria-live="polite" ref={toasts} popover="manual">{toast && <p className={toast.bad ? "toast bad" : "toast"}>{toast.text}</p>}</div>
     </>
   );
 }

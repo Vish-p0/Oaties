@@ -21,16 +21,38 @@ function must<T>(r: { data: T; error: { message: string } | null }): NonNullable
   return r.data as NonNullable<T>;
 }
 const must0 = (r: { error: { message: string } | null }) => { if (r.error) throw new Error(r.error.message); };
+const PAGE = 1000; // the most rows Supabase sends at once
+async function orders(side: "gte" | "lt") {
+  const out: Order[] = [], db = supabase();
+  for (let i = 0; ; i += PAGE) {
+    const q = db.from("orders").select("*, order_items(*)"), rows = must(await (side === "gte" ? q.gte("day", ago(30)) : q.lt("day", ago(30))).order("created_at", { ascending: false }).order("id").range(i, i + PAGE - 1)) as Order[];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
+/** Orders over a month old hardly change, so they're fetched once and kept until something is saved */
+let old: Promise<Order[]> | null = null;
+export const forgetOld = () => { old = null; };
+export const packCount = (os: Order[]) => os.reduce((s, o) => s + (o.status === "cancelled" ? 0 : o.order_items.reduce((n, i) => n + i.qty, 0)), 0);
+
 export async function loadAll() {
   const db = supabase();
-  const [days, orders, cookies, settings] = await Promise.all([
+  old ??= orders("lt").catch((e) => { old = null; throw e; });
+  const [listed, recent, cookies, settings, past] = await Promise.all([
     db.rpc("admin_days"),
-    db.from("orders").select("*, order_items(*)").gte("day", ago(14)).order("created_at", { ascending: false }).limit(1000),
+    orders("gte"),
     db.from("cookies").select("*, packs(*)").order("sort"),
     db.from("settings").select("*").eq("id", 1).single(),
+    old,
   ]);
+  const all = [...recent, ...past], days = must(listed) as AdminDay[], known = new Set(days.map((d) => d.day));
+  // Every date with an order is listed, however long ago it was
+  for (const o of all) if (o.status !== "cancelled" && !known.has(o.day)) {
+    known.add(o.day);
+    days.push({ day: o.day, capacity: 0, cutoff: `${o.day}T00:00:00+05:30`, is_open: false, booked: packCount(all.filter((x) => x.day === o.day)) });
+  }
   return {
-    days: must(days) as AdminDay[], orders: must(orders) as Order[], settings: must(settings) as Settings,
+    days: days.sort((a, b) => (a.day < b.day ? -1 : 1)), orders: all, settings: must(settings) as Settings,
     cookies: (must(cookies) as Cookie[]).map((c) => ({ ...c, packs: [...c.packs].sort((a, b) => a.size - b.size) })),
   };
 }
@@ -44,6 +66,7 @@ export async function setDelivery(id: string, km: number | null, fee: number | n
 export async function saveDay(d: { day: string; capacity: number; cutoff: string; is_open: boolean }) {
   if (!must(await supabase().from("delivery_days").upsert(d).select("day")).length) throw new Error("not saved");
 }
+export async function deleteDay(day: string) { must0(await supabase().rpc("delete_day", { p_day: day })); }
 export async function defaultCutoff(day: string) { return must(await supabase().rpc("default_cutoff", { d: day })) as string; }
 export async function saveSettings(s: Settings) {
   if (!must(await supabase().from("settings").update(s).eq("id", 1).select("id")).length) throw new Error("not saved");

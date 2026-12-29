@@ -11,6 +11,8 @@ import { Go, useShop } from "./Shop";
 const BLANK = { name: "", phone: "", area: "", address: "", location: "", note: "" };
 const KEY = "oaties-details";
 type Errors = Partial<Record<Field, string>>;
+/** What's been filled in so far, kept while the customer goes back to the menu for another pack */
+let draft: { v: typeof BLANK; day: string; pay: "bank" | "cod"; keep: boolean } | null = null;
 
 export default function Checkout() {
   const { lines, ready, count, subtotal, info, go, clear, setOpen } = useShop(), router = useRouter();
@@ -19,8 +21,10 @@ export default function Checkout() {
   const form = useRef<HTMLFormElement>(null), sending = useRef(false), [placed, setPlaced] = useState(false);
 
   useEffect(() => {
+    if (draft) { setV(draft.v); setDay(draft.day); setPay(draft.pay); setKeep(draft.keep); return; }
     try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) { setV({ ...BLANK, ...s, note: "" }); setKeep(true); } } catch {}
   }, []);
+  useEffect(() => { if (v !== BLANK || day) draft = { v, day, pay, keep }; }, [v, day, pay, keep]);
 
   const set = (k: keyof typeof BLANK) => (e: { target: { value: string } }) => { setV((o) => ({ ...o, [k]: e.target.value })); setErr((o) => ({ ...o, [k]: undefined })); };
   const focus = (f: Field) => requestAnimationFrame(() => (f === "day" ? form.current?.querySelector<HTMLElement>("button.day:not(.full)") : document.getElementById(`f-${f}`))?.focus());
@@ -49,7 +53,7 @@ export default function Checkout() {
     sending.current = false; setBusy(false);
     if ("token" in r) {
       try { if (keep) localStorage.setItem(KEY, JSON.stringify({ name: v.name, phone: v.phone, area: v.area, address: v.address, location })); else localStorage.removeItem(KEY); } catch {}
-      setPlaced(true); clear(); go(`/order/${r.token}`);
+      draft = null; setPlaced(true); clear(); go(`/order/${r.token}`);
       return;
     }
     setErr({ [r.field]: r.message });
@@ -63,9 +67,12 @@ export default function Checkout() {
   );
   return (
     <div className="checkout">
-      <h1>Checkout</h1>
+      <div className="cohead">
+        <Go className="back" href="/menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg>Back to menu</Go>
+        <h1>Checkout</h1>
+      </div>
       <form id="form" ref={form} onSubmit={submit} noValidate>
-        <fieldset><legend>Delivery day</legend>
+        <fieldset><legend>Delivery day</legend><p className="hint">Choose the date you want your order delivered.</p>
           {info.days.length ? <div className="days">{info.days.map((d) => {
             const off = d.left < count, on = day === d.day;
             return <button type="button" key={d.day} className={off ? "day full" : "day"} aria-pressed={on} aria-disabled={off || undefined} onClick={() => { if (!off) { setDay(d.day); setErr((o) => ({ ...o, day: undefined })); } }}>
