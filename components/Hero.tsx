@@ -52,9 +52,9 @@ export default function Hero() {
       </div>
       <Word className="bot" />
       <div className="strip">
-        <p>Baked at home in Gampaha.<br />Delivered on weekends.</p>
+        <p>Homemade wholesome cookies.<br />Delivered on weekends.</p>
         <p className="next">{next ? <>Next delivery<br /><b>{dayLabel(next.day)}</b></> : <>Next dates<br /><b>Coming soon</b></>}</p>
-        <Go className="btn gold" href="/menu" data-mag><span>Order cookies</span></Go>
+        <Go className="btn gold" href="/menu"><span>Order cookies</span></Go>
       </div>
     </div>
   );

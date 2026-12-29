@@ -12,5 +12,11 @@ export const clock = (t: string) => {
   return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`;
 };
 
+/** A closing time in Sri Lanka: "Thu 31 Dec, 8pm" */
+export const deadline = (iso: string) => {
+  const t = new Date(new Date(iso).getTime() + 5.5 * 36e5).toISOString();
+  return `${dayLabel(t.slice(0, 10))}, ${clock(t.slice(11, 16))}`;
+};
+
 export const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 export const eachPrice = (c: { packs: { size: number; price: number }[] }) => Math.round(Math.min(...c.packs.map((p) => p.price / p.size)));

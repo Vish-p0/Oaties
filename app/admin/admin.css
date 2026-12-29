@@ -1,7 +1,7 @@
 .admin{min-height:100svh;font-size:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .admin h2{font-size:26px}.admin h3{font-size:22px}.admin small{font-size:14px}
 .acard{max-width:420px;margin:auto;padding:9vh 20px;display:grid;gap:16px;justify-items:center;text-align:center}.acard h1{font-size:44px}.acard form{width:100%;text-align:left}
-.ahead{height:64px;gap:14px;justify-content:flex-start}.ahead img{border:2px solid var(--cream);border-radius:50%}.ahead h1{font-size:30px;margin-right:auto}.ahead a{padding:12px 0}
+.ahead{height:64px;gap:14px;justify-content:flex-start}.ahead h1{font-size:30px;margin-right:auto}.ahead a{padding:12px 0}
 .stale{background:var(--red);color:#fff;padding:10px 16px;text-align:center}
 .abody{max-width:1100px;margin:auto;padding:18px 16px 40px}.abody section{margin-top:30px}.abody section>h2{margin-bottom:12px}
 .lead{margin-bottom:16px;max-width:60ch}.quiet{padding:40px 0;text-align:center}

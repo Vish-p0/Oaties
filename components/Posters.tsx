@@ -2,7 +2,7 @@
 import { eachPrice, rs } from "@/lib/format";
 import AddButton from "./AddButton";
 import { Go, useShop } from "./Shop";
-import Tilt, { Bits, VName } from "./Tilt";
+import Tilt, { VName } from "./Tilt";
 
 export default function Posters() {
   const { cookies } = useShop();
@@ -16,7 +16,6 @@ export default function Posters() {
             <div className="in">
               <VName name={c.name} />
               <Go className="pc" href={`/menu#c-${c.slug}`} aria-label={`See ${c.full_name} on the menu`}><img src={c.image_url || "/img/logo.webp"} alt="" loading="lazy" data-spin="" /></Go>
-              <Bits cookie={c} />
             </div>
             <div className="pi">
               <h3 className="sr">{c.full_name}</h3>

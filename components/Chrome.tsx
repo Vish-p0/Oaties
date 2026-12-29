@@ -16,7 +16,7 @@ export function Header() {
     <header>
       <Go className="logo" href="/" aria-label="Oaties home"><img src="/img/logo.webp" alt="" width={52} height={52} /></Go>
       <nav aria-label="Main">{NAV.map(([h, l]) => <Go key={h} href={h} aria-current={path === h ? "page" : undefined}>{l}</Go>)}</nav>
-      <button className="cartbtn" id="cartbtn" data-mag ref={btn} onClick={() => setOpen(true)}><span>Cart</span><b aria-live="polite">{count}</b></button>
+      <button className="cartbtn" id="cartbtn" ref={btn} onClick={() => setOpen(true)}><span>Cart</span><b aria-live="polite">{count}</b></button>
     </header>
   );
 }

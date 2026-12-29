@@ -15,7 +15,7 @@ export function demoInfo(): Info {
   const days: Info["days"] = [];
   for (let i = 1; days.length < 4; i++) {
     const d = new Date(Date.now() + 5.5 * 36e5 + i * 864e5);
-    if (d.getUTCDay() % 6 === 0) days.push({ day: d.toISOString().slice(0, 10), left: 20, cutoff: "" });
+    if (d.getUTCDay() % 6 === 0) days.push({ day: d.toISOString().slice(0, 10), left: 20, cutoff: new Date(Date.parse(d.toISOString().slice(0, 10) + "T14:30:00Z") - (d.getUTCDay() === 6 ? 2 : 3) * 864e5).toISOString() });
   }
   return { perKm: 20, areas: ["Colombo", "Gampaha"], cutoffDow: 4, cutoffTime: "20:00", days };
 }

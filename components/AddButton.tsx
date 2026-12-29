@@ -20,7 +20,7 @@ export default function AddButton({ cookie, pack, qty = 1 }: { cookie: Cookie; p
     c.animate(frames, { duration: 750, easing: "cubic-bezier(.45,0,.7,1)" }).onfinish = () => { c.remove(); bumpCart(); };
   };
   return (
-    <button className="btn dark" data-mag onClick={(e) => {
+    <button className="btn dark" onClick={(e) => {
       add(pack, qty); fly(e.currentTarget.closest("article")?.querySelector<HTMLImageElement>("img[data-spin]"));
       setDone(true); clearTimeout(timer.current); timer.current = window.setTimeout(() => setDone(false), 1400);
     }}><span aria-live="polite">{done ? "Added" : "Add to cart"}</span></button>

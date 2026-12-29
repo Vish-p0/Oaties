@@ -10,3 +10,5 @@ next-env.d.ts
 
 # The full-size original stays off GitHub; the site uses public/img/ama.webp
 Images/AMA.png
+Images/cookies/
+Images/Logo.png

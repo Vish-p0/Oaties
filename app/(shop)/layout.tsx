@@ -1,5 +1,4 @@
 import { CartDrawer, Footer, Header } from "@/components/Chrome";
-import Magnetic from "@/components/Magnetic";
 import { ShopProvider } from "@/components/Shop";
 import { getShop } from "@/lib/data";
 
@@ -16,7 +15,6 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main id="main" tabIndex={-1}>{children}</main>
       <Footer />
       <CartDrawer />
-      <Magnetic />
     </ShopProvider>
   );
 }

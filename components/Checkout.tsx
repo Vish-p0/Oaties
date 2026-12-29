@@ -87,7 +87,7 @@ export default function Checkout() {
           <label className="pay"><input type="radio" name="pay" checked={pay === "bank"} onChange={() => setPay("bank")} /><span><b>Bank transfer</b>Transfer for the cookies, then pay delivery in cash</span></label>
           <label className="pay"><input type="radio" name="pay" checked={pay === "cod"} onChange={() => setPay("cod")} /><span><b>Cash on delivery</b>Pay for the cookies and delivery when they arrive</span></label>
         </div></fieldset>
-        <button className="btn dark wide" data-mag aria-busy={busy}><span>{busy ? "Placing your order" : `Place order, ${rs(subtotal)} + delivery`}</span></button>
+        <button className="btn dark wide" aria-busy={busy}><span>{busy ? "Placing your order" : `Place order, ${rs(subtotal)} + delivery`}</span></button>
         <p className="err" id="e-form" role="alert">{err.form ?? err.cart}</p>
       </form>
       <aside id="summary" aria-label="Order summary">
